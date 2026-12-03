@@ -1,4 +1,4 @@
-# LAB 19 · Water Jug Synthetic Dataset (LaQuocNghi)
+# LAB 19 · Water Jug Synthetic Dataset (SLLV)
 
 Environment nhỏ (đổ nước) có verifier bằng code, gọi LLM qua **Claude Code CLI** (`claude -p`, mặc định `sonnet`) để sinh trajectory, rồi chấm/lọc dataset. (Codex CLI vẫn hỗ trợ qua `--agent codex`.)
 

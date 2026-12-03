@@ -6,7 +6,7 @@ Hai phần: **environment** (task + verifier) và **dataset** (sinh → chấm �
 
 ## Thông tin nhóm
 
-- Tên nhóm (`TenNhom`, không dấu, không khoảng trắng): `LaQuocNghi`
+- Tên nhóm (`TenNhom`, không dấu, không khoảng trắng): `SLLV`
 - Lớp: `L3B`
 - Nơi nộp (repo, notebook hoặc thư mục; hình thức tự do, miễn người khác mở ra và hiểu được): repo bài lab này (`K5-L3B-Track3-DAY19-SLLV-SyntheticDatasetLab`)
 - Task nhóm chọn: **Water jug** — đổ nước giữa 2–3 bình để một bình chứa đúng thể tích mục tiêu; verifier code chấm PASS/FAIL.
