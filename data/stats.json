@@ -1,0 +1,18 @@
+{
+  "generated_at": "2026-12-03T10:27:48.333896+00:00",
+  "agent": "claude",
+  "model": "sonnet",
+  "effort": "low",
+  "N": 8,
+  "k": 2,
+  "seed_start": 1,
+  "total_attempts": 16,
+  "pass_count": 15,
+  "fail_count": 1,
+  "tasks_with_at_least_one_pass": 8,
+  "tasks_with_both_pass_and_fail": 1,
+  "fail_reasons": {
+    "plan length 10 exceeds optimal budget 9 (shortest=9, slack=0)": 1
+  },
+  "command_to_recount": "python scripts/summarize_stats.py --pass data/kept_pass.jsonl --fail data/rejected_fail.jsonl --all data/all_attempts.jsonl"
+}

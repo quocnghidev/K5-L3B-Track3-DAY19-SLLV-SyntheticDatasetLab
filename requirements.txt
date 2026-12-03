@@ -1,0 +1,3 @@
+# LAB 19 — Python >= 3.10, hiện chỉ dùng thư viện chuẩn.
+# Giữ file này để `pip install -r requirements.txt` chạy được trong .venv.
+# Pipeline gọi model qua Codex CLI (`codex exec`) đã cài trên máy (ngoài pip).

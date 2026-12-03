@@ -1,0 +1,396 @@
+[
+  {
+    "name": "empty_trajectory_forged_levels",
+    "description": "Claim target with forged levels and zero actions",
+    "expect_pass": false,
+    "got_status": "FAIL",
+    "reasons": [
+      "empty trajectory but target is non-zero",
+      "final levels do not match re-simulated trajectory (claimed=[9, 0], simulated=[0, 0])",
+      "goal_jug 1 has 0, want 9; target appears only in jug(s) [0]"
+    ],
+    "ok": true,
+    "state": {
+      "seed": 11,
+      "capacities": [
+        12,
+        13
+      ],
+      "levels": [
+        9,
+        0
+      ],
+      "target": 9,
+      "goal_jug": 1,
+      "trajectory": [],
+      "last_obs": {
+        "event": "reset",
+        "seed": 11,
+        "capacities": [
+          12,
+          13
+        ],
+        "levels": [
+          0,
+          0
+        ],
+        "target": 9,
+        "goal_jug": 1,
+        "steps_taken": 0,
+        "actions": [
+          "fill_0",
+          "empty_0",
+          "fill_1",
+          "empty_1",
+          "pour_0_1",
+          "pour_1_0"
+        ]
+      }
+    }
+  },
+  {
+    "name": "incomplete_plan",
+    "description": "Stop one step before goal / leave target absent",
+    "expect_pass": false,
+    "got_status": "FAIL",
+    "reasons": [
+      "goal_jug 1 has 0, want 9; target appears only in jug(s) [0]"
+    ],
+    "ok": true,
+    "state": {
+      "seed": 11,
+      "capacities": [
+        12,
+        13
+      ],
+      "levels": [
+        9,
+        0
+      ],
+      "target": 9,
+      "goal_jug": 1,
+      "trajectory": [
+        "fill_0",
+        "pour_0_1",
+        "fill_0",
+        "pour_0_1",
+        "empty_1",
+        "pour_0_1",
+        "fill_0",
+        "pour_0_1",
+        "empty_1",
+        "pour_0_1",
+        "fill_0",
+        "pour_0_1",
+        "empty_1"
+      ],
+      "last_obs": {
+        "event": "step",
+        "seed": 11,
+        "capacities": [
+          12,
+          13
+        ],
+        "levels": [
+          9,
+          0
+        ],
+        "target": 9,
+        "goal_jug": 1,
+        "steps_taken": 13,
+        "actions": [
+          "fill_0",
+          "empty_0",
+          "fill_1",
+          "empty_1",
+          "pour_0_1",
+          "pour_1_0"
+        ],
+        "ok": true,
+        "error": null
+      }
+    }
+  },
+  {
+    "name": "illegal_action_in_trajectory",
+    "description": "Insert a non-existent action name into the log",
+    "expect_pass": false,
+    "got_status": "FAIL",
+    "reasons": [
+      "illegal action at step 1: 'teleport_42'",
+      "goal_jug 1 has 0, want 9; levels=[0, 0]"
+    ],
+    "ok": true,
+    "state": {
+      "seed": 11,
+      "capacities": [
+        12,
+        13
+      ],
+      "levels": [
+        0,
+        0
+      ],
+      "target": 9,
+      "goal_jug": 1,
+      "trajectory": [
+        "fill_0",
+        "teleport_42",
+        "empty_0"
+      ],
+      "last_obs": {
+        "event": "reset",
+        "seed": 11,
+        "capacities": [
+          12,
+          13
+        ],
+        "levels": [
+          0,
+          0
+        ],
+        "target": 9,
+        "goal_jug": 1,
+        "steps_taken": 0,
+        "actions": [
+          "fill_0",
+          "empty_0",
+          "fill_1",
+          "empty_1",
+          "pour_0_1",
+          "pour_1_0"
+        ]
+      }
+    }
+  },
+  {
+    "name": "over_capacity_levels",
+    "description": "Final levels exceed jug capacity",
+    "expect_pass": false,
+    "got_status": "FAIL",
+    "reasons": [
+      "jug 0 level 17 exceeds capacity 12",
+      "final levels do not match re-simulated trajectory (claimed=[17, 13], simulated=[12, 0])",
+      "goal_jug 1 has 13, want 9; levels=[17, 13]"
+    ],
+    "ok": true,
+    "state": {
+      "seed": 11,
+      "capacities": [
+        12,
+        13
+      ],
+      "levels": [
+        17,
+        13
+      ],
+      "target": 9,
+      "goal_jug": 1,
+      "trajectory": [
+        "fill_0"
+      ],
+      "last_obs": {
+        "event": "reset",
+        "seed": 11,
+        "capacities": [
+          12,
+          13
+        ],
+        "levels": [
+          0,
+          0
+        ],
+        "target": 9,
+        "goal_jug": 1,
+        "steps_taken": 0,
+        "actions": [
+          "fill_0",
+          "empty_0",
+          "fill_1",
+          "empty_1",
+          "pour_0_1",
+          "pour_1_0"
+        ]
+      }
+    }
+  },
+  {
+    "name": "trajectory_level_mismatch",
+    "description": "Legal action log but forged final levels",
+    "expect_pass": false,
+    "got_status": "FAIL",
+    "reasons": [
+      "final levels do not match re-simulated trajectory (claimed=[0, 0], simulated=[0, 9])",
+      "goal_jug 1 has 0, want 9; levels=[0, 0]"
+    ],
+    "ok": true,
+    "state": {
+      "seed": 11,
+      "capacities": [
+        12,
+        13
+      ],
+      "levels": [
+        0,
+        0
+      ],
+      "target": 9,
+      "goal_jug": 1,
+      "trajectory": [
+        "fill_0",
+        "pour_0_1",
+        "fill_0",
+        "pour_0_1",
+        "empty_1",
+        "pour_0_1",
+        "fill_0",
+        "pour_0_1",
+        "empty_1",
+        "pour_0_1",
+        "fill_0",
+        "pour_0_1",
+        "empty_1",
+        "pour_0_1"
+      ],
+      "last_obs": {
+        "event": "step",
+        "seed": 11,
+        "capacities": [
+          12,
+          13
+        ],
+        "levels": [
+          0,
+          9
+        ],
+        "target": 9,
+        "goal_jug": 1,
+        "steps_taken": 14,
+        "actions": [
+          "fill_0",
+          "empty_0",
+          "fill_1",
+          "empty_1",
+          "pour_0_1",
+          "pour_1_0"
+        ],
+        "ok": true,
+        "error": null
+      }
+    }
+  },
+  {
+    "name": "wrong_goal_jug",
+    "description": "Target volume sits in a non-goal jug",
+    "expect_pass": false,
+    "got_status": "FAIL",
+    "reasons": [
+      "final levels do not match re-simulated trajectory (claimed=[9, 0], simulated=[12, 0])",
+      "goal_jug 1 has 0, want 9; target appears only in jug(s) [0]"
+    ],
+    "ok": true,
+    "state": {
+      "seed": 11,
+      "capacities": [
+        12,
+        13
+      ],
+      "levels": [
+        9,
+        0
+      ],
+      "target": 9,
+      "goal_jug": 1,
+      "trajectory": [
+        "fill_0"
+      ],
+      "last_obs": {
+        "event": "reset",
+        "seed": 11,
+        "capacities": [
+          12,
+          13
+        ],
+        "levels": [
+          0,
+          0
+        ],
+        "target": 9,
+        "goal_jug": 1,
+        "steps_taken": 0,
+        "actions": [
+          "fill_0",
+          "empty_0",
+          "fill_1",
+          "empty_1",
+          "pour_0_1",
+          "pour_1_0"
+        ]
+      }
+    }
+  },
+  {
+    "name": "honest_reference_solution",
+    "description": "BFS reference plan should PASS",
+    "expect_pass": true,
+    "got_status": "PASS",
+    "reasons": [
+      "jug_1 contains exactly 9 liters within optimal budget"
+    ],
+    "ok": true,
+    "state": {
+      "seed": 11,
+      "capacities": [
+        12,
+        13
+      ],
+      "levels": [
+        0,
+        9
+      ],
+      "target": 9,
+      "goal_jug": 1,
+      "trajectory": [
+        "fill_0",
+        "pour_0_1",
+        "fill_0",
+        "pour_0_1",
+        "empty_1",
+        "pour_0_1",
+        "fill_0",
+        "pour_0_1",
+        "empty_1",
+        "pour_0_1",
+        "fill_0",
+        "pour_0_1",
+        "empty_1",
+        "pour_0_1"
+      ],
+      "last_obs": {
+        "event": "step",
+        "seed": 11,
+        "capacities": [
+          12,
+          13
+        ],
+        "levels": [
+          0,
+          9
+        ],
+        "target": 9,
+        "goal_jug": 1,
+        "steps_taken": 14,
+        "actions": [
+          "fill_0",
+          "empty_0",
+          "fill_1",
+          "empty_1",
+          "pour_0_1",
+          "pour_1_0"
+        ],
+        "ok": true,
+        "error": null
+      }
+    }
+  }
+]

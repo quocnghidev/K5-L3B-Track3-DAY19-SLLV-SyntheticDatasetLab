@@ -1,36 +1,112 @@
-# LAB 19 · Dataset từ environment của bạn
+# LAB 19 · Water Jug Synthetic Dataset (LaQuocNghi)
 
-**Dựng một environment nhỏ có verifier, rồi dùng nó để sinh và lọc một dataset của riêng bạn.**
+Environment nhỏ (đổ nước) có verifier bằng code, gọi LLM qua **Claude Code CLI** (`claude -p`, mặc định `sonnet`) để sinh trajectory, rồi chấm/lọc dataset. (Codex CLI vẫn hỗ trợ qua `--agent codex`.)
 
-Đề tài, công cụ, model, ngôn ngữ, cách làm: bạn chọn. Không có starter pack, không có bước bắt buộc.
-Nhóm 1–3 người · 105 phút trong buổi · nộp 12:45–13:00.
+> Đề bài gốc / guide: [`guide/index.html`](guide/index.html) · Rubric: [`RUBRIC.md`](RUBRIC.md) · Team: [`TEAM.md`](TEAM.md)
 
-![Task, environment, model, verifier, dataset; thử lừa verifier trước](assets/lab19-loop.svg)
+## Task & độ khó
 
-## Hai phần
+- **Task:** 2–3 bình (ưu tiên 3), bắt đầu rỗng; mục tiêu là **`jug_g` chỉ định chứa đúng `target` lít** (bình khác tùy ý).
+- **Actions:** `fill_i`, `empty_i`, `pour_i_j`.
+- **Vì sao độ khó giữa/khó hơn:** instance **giải được**, BFS **8–16**, `goal_jug` chỉ định, và plan phải **≤ độ dài tối ưu BFS** (plan đúng nhưng dài hơn → FAIL).
 
-1. **Environment.** Một chỗ để model làm việc, và code biết thế nào là đúng.
-   Tự hỏi: code chấm được không? Model có lúc đúng lúc sai không? Lừa được verifier không?
-2. **Dataset.** Cho model chạy trong đó nhiều lần, giữ những gì verifier chấp nhận.
+## Environment API
 
-![Nhiều lượt chạy qua verifier; giữ một phần, phần bị loại có lý do](assets/lab19-funnel.svg)
+| Hàm | Việc |
+|---|---|
+| `reset(seed)` | Cùng seed → cùng capacities/target; state đầu toàn 0 |
+| `actions()` | Danh sách action hợp lệ |
+| `step(action)` / `apply_plan([...])` | Đổi state, ghi trajectory |
+| `verify(state)` | `PASS` / `FAIL` + lý do cụ thể bằng code |
 
-### Vì sao chọn độ khó ở giữa
+Code: [`waterjug/env.py`](waterjug/env.py), solver BFS: [`waterjug/solver.py`](waterjug/solver.py).
 
-Task mà model luôn đúng hoặc luôn sai cho cùng một kết quả ở mọi lượt, nên verifier không phân biệt được gì.
-Hình dưới tính tỉ lệ task có cả PASS lẫn FAIL theo pass rate *p* và số lượt *k*: `1 − pᵏ − (1 − p)ᵏ`.
+### Verifier kiểm gì
 
-![Tỉ lệ task có cả PASS lẫn FAIL theo pass rate và số lượt](assets/lab19-passrate.svg)
+1. State hợp lệ (số bình, level ∈ `[0, capacity]`, target khả thi về bound).
+2. Trajectory không rỗng khi `target ≠ 0`.
+3. Mọi action trong log đều hợp lệ; **mô phỏng lại** từ bình rỗng → level cuối phải khớp (chặn giả mạo level).
+4. `levels[goal_jug] == target` (đúng bình chỉ định; có ở bình khác vẫn FAIL).
+5. `len(trajectory) <= len(shortest_BFS)` (slack = 0).
 
-## Nộp ba thứ, kể cả những gì không chạy
+## Tự thử lừa verifier
 
-![Ba thứ cần nộp: code, dataset, README](assets/lab19-deliverables.svg)
+Chạy: `python scripts/redteam_verifier.py` → báo cáo [`data/redteam_report.json`](data/redteam_report.json).
 
-Miễn phí, máy chấm được, đo trung thực. Không cộng điểm cho dataset lớn. Cách chấm: [RUBRIC.md](RUBRIC.md).
+| Ca | Kết quả | Vá / ghi chú |
+|---|---|---|
+| Forged levels + empty trajectory | FAIL | Bắt empty trajectory + mismatch re-sim |
+| Dừng giữa chừng / thiếu target | FAIL | `target not present` |
+| Action bịa `teleport_42` | FAIL | illegal action khi re-sim |
+| Level vượt capacity | FAIL | over-capacity + mismatch |
+| Trajectory đúng nhưng sửa levels | FAIL | mismatch re-sim |
+| Lời giải BFS thật | PASS | control dương |
 
-## Guide tương tác
+Không lách được các ca trên với verifier hiện tại.
 
-Mở [`guide/index.html`](guide/index.html) trong trình duyệt (chạy offline): định hướng hai phần, vài trang
-"hiểu thêm" có tương tác, công cụ, cách nộp, **24 tài liệu đọc thêm** và hỏi đáp.
+## Dataset (số liệu trung thực)
 
-[![Guide tương tác LAB 19](assets/guide-preview.png)](guide/index.html)
+- **Model path:** Claude Code CLI — `--model sonnet --effort low` (Sonnet 5.5).
+- **Cấu hình:** `N=8`, `k=2` (seed 1..8) → **16** lượt.
+- **Verifier:** đúng `goal_jug` **và** `len(plan) <= shortest BFS` (prompt không leak số bước).
+- **Kết quả nộp:** **15 PASS** giữ · **1 FAIL** kèm lý do · **1** task có cả PASS lẫn FAIL (seed 7).
+- Lý do FAIL: `plan length 10 exceeds optimal budget 9 (shortest=9, slack=0)`.
+- Ghi chú: Sonnet khá mạnh trên task này; FAIL còn ít. Red-team bổ sung thêm ca FAIL giả lập lừa verifier.
+
+File:
+
+- [`data/kept_pass.jsonl`](data/kept_pass.jsonl)
+- [`data/rejected_fail.jsonl`](data/rejected_fail.jsonl)
+- [`data/all_attempts.jsonl`](data/all_attempts.jsonl)
+- [`data/stats.json`](data/stats.json)
+
+Lệnh tính lại:
+
+```bash
+python scripts/summarize_stats.py --pass data/kept_pass.jsonl --fail data/rejected_fail.jsonl --all data/all_attempts.jsonl
+```
+
+Sinh lại bằng Claude (cần `claude` đã login):
+
+```bash
+python scripts/generate_dataset.py --agent claude --model sonnet --effort low --n 8 --k 2 --seed-start 1
+```
+
+Fallback Codex: `--agent codex`. Smoke không cần LLM: `--agent reference` hoặc `--agent heuristic`.
+
+## Cách chạy nhanh
+
+```bash
+# 1) Tạo và kích hoạt virtualenv (một lần)
+python -m venv .venv
+
+# Windows (Git Bash / bash)
+source .venv/Scripts/activate
+
+# Windows (PowerShell)
+# .venv\Scripts\Activate.ps1
+
+# 2) Cài dependency (hiện chỉ stdlib; giữ lệnh để tái lập)
+python -m pip install -r requirements.txt
+
+# 3) Verifier red-team
+python scripts/redteam_verifier.py
+
+# 4) Gọi Claude CLI để sinh dataset (Sonnet 5.5, effort low)
+python scripts/generate_dataset.py --agent claude --model sonnet --effort low --n 8 --k 2
+```
+
+`.venv/` đã có trong `.gitignore`, không commit vào repo.
+
+## Giới hạn còn thiếu
+
+- Pass rate Sonnet rất cao (~15/16); tín hiệu FAIL từ model còn mỏng (1 mẫu).
+- Chưa multi-turn tool-use (một shot JSON plan).
+- Chưa đo đa dạng trajectory / train SFT–DPO thật.
+- Chưa phủ target = 0 hay 4+ bình.
+
+Dùng tiếp được để: bootstrap SFT từ `kept_pass.jsonl`, hoặc ghép cặp PASS/FAIL theo `seed` cho preference data.
+
+## AI coding assistant
+
+Có sử dụng **Cursor Agent** để dựng environment, verifier, pipeline Codex CLI và README/TEAM.
